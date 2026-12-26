@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -20,13 +20,25 @@ import { useTurfs } from "./useLandingPage";
 import { useGeolocation } from "./hooks/useGeolocation";
 import { calculateDistanceKm } from "./utils/distance";
 import { TurfCard, TurfCardSkeleton } from "./turfs/TurfCard";
+import { turfPhotos } from "./turfs/turfPhotos";
+
+function shuffled<T>(items: T[]) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
 
 const LandingPage: React.FC = () => {
   const { data: turfs = [], isLoading, isError } = useTurfs();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const location = useGeolocation();
 
-  const turfsWithDistance = turfs.map((turf) => {
+  // Stable sorting preserves this order for ties, including missing coordinates.
+  const randomized = useMemo(() => shuffled(turfs), [turfs]);
+  const turfsWithDistance = randomized.map((turf) => {
     const hasCoords = turf.lat != null && turf.lng != null;
     const distanceKm =
       location.status === "success" && hasCoords
@@ -37,7 +49,8 @@ const LandingPage: React.FC = () => {
             turf.lng as number,
           )
         : null;
-    return { ...turf, distanceKm };
+    const hasPhoto = turfPhotos(turf).some(url => url?.trim());
+    return { ...turf, distanceKm, hasPhoto };
   });
 
   // Derive filtered + sorted turfs from API data
@@ -45,17 +58,16 @@ const LandingPage: React.FC = () => {
     selectedCategory === "All"
       ? turfsWithDistance
       : turfsWithDistance.filter(
-          (turf) => turf.type.toLowerCase() === selectedCategory.toLowerCase(),
+          (turf) => turf.type?.toLowerCase() === selectedCategory.toLowerCase(),
         );
 
-  const sortedTurfs =
-    location.status === "success"
-      ? [...categoryFiltered].sort(
-          (a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity),
-        )
-      : categoryFiltered;
-
-  const filteredTurfs = sortedTurfs.slice(0, 4); // top 4 only
+  const filteredTurfs = categoryFiltered
+    .sort((a, b) => {
+      if (a.hasPhoto !== b.hasPhoto) return a.hasPhoto ? -1 : 1;
+      if (a.distanceKm === b.distanceKm) return 0;
+      return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
+    })
+    .slice(0, 4);
 
   const heroGradientFrom = useColorModeValue("green.50", "gray.900");
   const heroGradientTo = useColorModeValue("teal.50", "gray.800");
@@ -190,13 +202,12 @@ const LandingPage: React.FC = () => {
               </Heading>
               <Text color="fg.muted" fontSize="lg">
                 {location.status === "success"
-                  ? "Sorted by distance from you"
-                  : "Book your slot at premium indoor facilities"}
+                  ? "Turfs with photos appear first, then we sort by distance."
+                  : "Explore a selection of turfs, starting with those that have photos."}
               </Text>
               {location.status === "denied" && (
                 <Text fontSize="sm" color="orange.500" mt={1}>
-                  Enable location access in your browser to see turfs nearest to
-                  you.
+                  Enable location access to see distances where available.
                 </Text>
               )}
             </Box>
