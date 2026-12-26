@@ -1,3 +1,5 @@
+import { turfPhotos } from "./turfPhotos";
+import { TurfImage } from "../turfs/TurfImage";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Box,
@@ -7,7 +9,6 @@ import {
   Text,
   VStack,
   HStack,
-  Image,
   Badge,
   SimpleGrid,
   Icon,
@@ -285,8 +286,7 @@ const TurfDetailsPage: React.FC = () => {
     const bookingState = {
       turfId: turf.id,
       turfName: turf.name,
-      turfImage:
-        "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=400&h=200&fit=crop",
+      turfImages: turfPhotos(turf),
       location: turf.address,
       date: selectedDate.toDateString(),
       slots: selectedSlots,
@@ -323,8 +323,8 @@ const TurfDetailsPage: React.FC = () => {
         h={{ base: "250px", md: "400px" }}
         overflow="hidden"
       >
-        <Image
-          src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1200&h=400&fit=crop"
+        <TurfImage
+          urls={turfPhotos(turf)}
           alt={turf.name}
           w="100%"
           h="100%"

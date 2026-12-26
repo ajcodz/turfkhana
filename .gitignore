@@ -28,3 +28,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local photo previews pending permission to publish
+/src/venue-previews/

@@ -11,7 +11,7 @@ export interface BookingSlot {
 export interface BookingLocationState {
   turfId: string | number;
   turfName: string;
-  turfImage: string;
+  turfImages?: string[];
   location: string;
   /** Date#toDateString(), e.g. "Wed May 10 2026" */
   date: string;

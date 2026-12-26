@@ -1,3 +1,4 @@
+import { TurfImage } from "../turfs/TurfImage";
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -11,7 +12,6 @@ import {
   Grid,
   GridItem,
   Icon,
-  Image,
   Separator,
   Field,
 } from "@chakra-ui/react";
@@ -103,9 +103,7 @@ const BookingFormPage: React.FC = () => {
 
   const bookingData = {
     turfName: state?.turfName ?? "—",
-    turfImage:
-      state?.turfImage ??
-      "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=400&h=200&fit=crop",
+    turfImages: state?.turfImages,
     location: state?.location ?? "—",
     date: state?.date ?? "—",
     slots,
@@ -474,8 +472,8 @@ const BookingFormPage: React.FC = () => {
 
                   {/* Turf Image */}
                   <Box borderRadius="lg" overflow="hidden">
-                    <Image
-                      src={bookingData.turfImage}
+                    <TurfImage
+                      urls={bookingData.turfImages}
                       alt={bookingData.turfName}
                       w="100%"
                       h="150px"

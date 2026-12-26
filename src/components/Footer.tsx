@@ -317,6 +317,7 @@ const Footer: React.FC = () => {
           </HStack> */}
 
           <HStack gap={3} fontSize="xs">
+            <a href="/venues/credits.html">Photo credits</a>
             <Text>Developed by AJ Codz</Text>
           </HStack>
         </Stack>

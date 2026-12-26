@@ -1,3 +1,5 @@
+import { turfPhotos } from "./turfPhotos";
+import { TurfImage } from "../turfs/TurfImage";
 import React from "react";
 import {
   Badge,
@@ -6,7 +8,6 @@ import {
   Heading,
   HStack,
   Icon,
-  Image,
   LinkBox,
   LinkOverlay,
   Skeleton,
@@ -23,9 +24,6 @@ import type { Turf } from "../../backend/src/models/turf.model";
 
 /** A turf plus the distance the listing pages work out from the browser's location. */
 export type TurfWithDistance = Turf & { distanceKm?: number | null };
-
-const TURF_IMAGE =
-  "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&h=400&fit=crop";
 
 /** Sports read as distinct at a glance; anything unrecognised falls back to brand green. */
 const typePalette = (type: string) => {
@@ -73,8 +71,9 @@ export const TurfCard: React.FC<{ turf: TurfWithDistance }> = ({ turf }) => {
       }}
     >
       <Box position="relative" overflow="hidden">
-        <Image
-          src={TURF_IMAGE}
+        <TurfImage
+          urls={turfPhotos(turf)}
+          loading="lazy"
           alt={turf.name}
           w="full"
           h="180px"

@@ -10,6 +10,7 @@ export interface Turf extends BaseEntity {
   type: string;
   address: string;
   phone: string | null;
+  image_urls?: string[];
   google_maps_url: string | null;
   lat: number | null;
   lng: number | null;
