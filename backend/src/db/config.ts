@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ path: [".env.local", ".env"] }); // .env.local (local Supabase) wins if present
 
 export const supabase = createClient(
   process.env.SUPABASE_URL!,
